@@ -1,0 +1,5 @@
+learner,pehe,ate_bias,spearman_r,qini_coeff,qini_normalized,auuc_excess,auuc_total
+S-Learner,0.05086,0.00083,0.9213,62.08,0.9529,0.03413,0.05286
+T-Learner,0.09411,0.00292,0.784,52.26,0.8022,0.02858,0.04731
+X-Learner,0.06897,0.00516,0.8517,55.83,0.8569,0.03089,0.04962
+Oracle (True CATE),0.0,0.0,1.0,65.15,1.0,0.03612,0.05485

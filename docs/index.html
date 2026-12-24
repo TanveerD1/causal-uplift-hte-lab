@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Causal Uplift &amp; HTE Lab — Interactive Benchmark Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #172033;
+      --border: #1e293b;
+      --accent: #818cf8;
+      --accent-dim: rgba(129, 140, 248, 0.14);
+      --emerald: #34d399;
+      --rose: #f87171;
+      --amber: #fbbf24;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 6px;
+      max-width: 720px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0b1120;
+    }
+    .btn-primary:hover { background: #a5b4fc; transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), #6366f1);
+      opacity: 0.85;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    .kpi-value.emerald { color: var(--emerald); }
+    .kpi-value.amber { color: var(--amber); }
+
+    .kpi-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Interactive Tabs Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+
+    .tab-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: rgba(129, 140, 248, 0.35);
+    }
+
+    .fullscreen-link {
+      font-size: 0.82rem;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(129, 140, 248, 0.25);
+    }
+    .fullscreen-link:hover { background: var(--accent-dim); }
+
+    .iframe-wrap {
+      width: 100%;
+      background: var(--bg);
+    }
+
+    iframe {
+      width: 100%;
+      height: 680px;
+      border: none;
+      display: block;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Benchmark Table */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+
+    .table-card h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .table-card p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      min-width: 680px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th:first-child, td:first-child { text-align: left; }
+
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    tr.best-row td { background: rgba(129, 140, 248, 0.08); font-weight: 600; color: #f8fafc; }
+    tr.oracle-row td { color: var(--emerald); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="badge">Causal Inference &middot; Behavioral Retention</div>
+        <h1>Causal Uplift &amp; HTE Lab</h1>
+        <p class="subtitle">
+          Benchmarking CPU-only LightGBM causal meta-learners (S-, T-, and X-Learner) to isolate
+          <em>Persuadables</em>, avoid <em>Sleeping Dogs</em>, and convert a losing Treat-All nudge
+          into a profitable targeting policy.
+        </p>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-primary" href="https://github.com/TanveerD1/causal-uplift-hte-lab" target="_blank" rel="noopener">
+          GitHub Repository &rarr;
+        </a>
+        <a class="btn btn-secondary" href="qini_and_uplift_curves.html" target="_blank" rel="noopener">
+          Open Charts
+        </a>
+      </div>
+    </header>
+
+    <!-- 4 Live KPI Cards -->
+    <section class="kpi-grid" aria-label="Key Performance Indicators">
+      <div class="kpi-card">
+        <div class="kpi-label">Best Meta-Learner</div>
+        <div class="kpi-value" id="kpi-best-learner">&mdash;</div>
+        <div class="kpi-note" id="kpi-best-pehe">Loading metrics&hellip;</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Normalized Qini Score</div>
+        <div class="kpi-value amber" id="kpi-qini">&mdash;</div>
+        <div class="kpi-note" id="kpi-auuc">Loading AUUC&hellip;</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Optimal Policy Net Profit</div>
+        <div class="kpi-value emerald" id="kpi-opt-profit">&mdash;</div>
+        <div class="kpi-note" id="kpi-opt-slice">Loading policy sweep&hellip;</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Net Lift vs. Treat-All</div>
+        <div class="kpi-value emerald" id="kpi-lift">&mdash;</div>
+        <div class="kpi-note" id="kpi-treat-all">Loading baseline&hellip;</div>
+      </div>
+    </section>
+
+    <!-- Interactive Chart Switcher -->
+    <section class="panel">
+      <div class="tab-bar">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="qini" role="tab" aria-selected="true">
+            Qini &amp; Cumulative Uplift Curves
+          </button>
+          <button class="tab-btn" data-tab="policy" role="tab" aria-selected="false">
+            Policy ROI &amp; CATE Heterogeneity
+          </button>
+        </div>
+        <a class="fullscreen-link" id="fullscreen-btn" href="qini_and_uplift_curves.html" target="_blank" rel="noopener">
+          Open Fullscreen &#8599;
+        </a>
+      </div>
+      <div class="iframe-wrap">
+        <div class="tab-pane active" id="pane-qini">
+          <iframe src="qini_and_uplift_curves.html" title="Qini and Cumulative Uplift Curves" loading="lazy"></iframe>
+        </div>
+        <div class="tab-pane" id="pane-policy">
+          <iframe src="policy_roi_and_heterogeneity.html" title="Policy ROI Sweep and CATE Heterogeneity" loading="lazy"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- Holdout Benchmark Table -->
+    <section class="table-card">
+      <h2>Holdout Meta-Learner Benchmark (<span id="tbl-ntest">n = 3,600</span>)</h2>
+      <p>Stratified 70/30 RCT split (<code>seed=42</code>). <code>true_cate</code> is strictly excluded from training and used solely for offline evaluation.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Learner</th>
+            <th>PEHE (RMSE)</th>
+            <th>ATE Bias</th>
+            <th>Spearman &rho;</th>
+            <th>Qini Coeff</th>
+            <th>Norm Qini</th>
+            <th>AUUC (Excess)</th>
+          </tr>
+        </thead>
+        <tbody id="benchmark-tbody"></tbody>
+      </table>
+    </section>
+
+    <footer>
+      <div>
+        Built by <strong>TanveerD1</strong> &middot; SFU B.A. Psych &middot; USIU-Africa B.Sc. Data Science
+      </div>
+      <div>
+        <a href="https://github.com/TanveerD1/causal-uplift-hte-lab" target="_blank" rel="noopener">
+          github.com/TanveerD1/causal-uplift-hte-lab
+        </a>
+        &middot; Synthetic RCT benchmark (<code>c=$1.50 / v=$25.00</code>)
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const FALLBACK_METRICS = {
+      n_test: 3600,
+      best_learner: "S-Learner",
+      best_learner_metrics: {
+        pehe: 0.05086,
+        spearman_r: 0.9213,
+        qini_coeff: 62.08,
+        qini_normalized: 0.9529,
+        auuc_excess: 0.03413
+      },
+      benchmarks: [
+        { learner: "S-Learner", pehe: 0.05086, ate_bias: 0.00083, spearman_r: 0.9213, qini_coeff: 62.08, qini_normalized: 0.9529, auuc_excess: 0.03413 },
+        { learner: "T-Learner", pehe: 0.09411, ate_bias: 0.00292, spearman_r: 0.784, qini_coeff: 52.26, qini_normalized: 0.8022, auuc_excess: 0.02858 },
+        { learner: "X-Learner", pehe: 0.06897, ate_bias: 0.00516, spearman_r: 0.8517, qini_coeff: 55.83, qini_normalized: 0.8569, auuc_excess: 0.03089 },
+        { learner: "Oracle (True CATE)", pehe: 0.0, ate_bias: 0.0, spearman_r: 1.0, qini_coeff: 65.15, qini_normalized: 1.0, auuc_excess: 0.03612 }
+      ],
+      policy_comparison: {
+        optimal_pct_targeted: 37,
+        optimal_n_targeted: 1332,
+        optimal_net_profit_emp: 4468.88,
+        optimal_roi_pct_emp: 223.67,
+        treat_all_net_profit_emp: -2028.16,
+        profit_gain_vs_treat_all_emp: 6497.04
+      }
+    };
+
+    const fmtUsd = (val, signed = false) => {
+      const abs = Math.abs(val).toLocaleString("en-US", { maximumFractionDigits: 0 });
+      if (val < 0) return `-$${abs}`;
+      return signed ? `+$${abs}` : `$${abs}`;
+    };
+
+    function renderMetrics(m) {
+      const bm = m.best_learner_metrics;
+      const pc = m.policy_comparison;
+
+      document.getElementById("kpi-best-learner").textContent = m.best_learner;
+      document.getElementById("kpi-best-pehe").textContent =
+        `PEHE ${bm.pehe.toFixed(4)} · Spearman ρ ${bm.spearman_r.toFixed(3)}`;
+
+      document.getElementById("kpi-qini").textContent = `${(bm.qini_normalized * 100).toFixed(1)}%`;
+      document.getElementById("kpi-auuc").textContent =
+        `Qini ${bm.qini_coeff.toFixed(1)} · AUUC excess +${bm.auuc_excess.toFixed(4)}`;
+
+      document.getElementById("kpi-opt-profit").textContent = fmtUsd(pc.optimal_net_profit_emp, true);
+      document.getElementById("kpi-opt-slice").textContent =
+        `Top ${pc.optimal_pct_targeted}% (${pc.optimal_n_targeted.toLocaleString()} users) · ROI +${pc.optimal_roi_pct_emp.toFixed(1)}%`;
+
+      document.getElementById("kpi-lift").textContent = fmtUsd(pc.profit_gain_vs_treat_all_emp, true);
+      document.getElementById("kpi-treat-all").textContent =
+        `vs. Treat-All ${fmtUsd(pc.treat_all_net_profit_emp)} on n=${m.n_test.toLocaleString()}`;
+
+      document.getElementById("tbl-ntest").textContent = `n = ${m.n_test.toLocaleString()}`;
+
+      const tbody = document.getElementById("benchmark-tbody");
+      tbody.innerHTML = "";
+      m.benchmarks.forEach((r) => {
+        const tr = document.createElement("tr");
+        if (r.learner === m.best_learner) tr.classList.add("best-row");
+        if (r.learner.includes("Oracle")) tr.classList.add("oracle-row");
+        tr.innerHTML = `
+          <td>${r.learner}</td>
+          <td>${r.pehe.toFixed(4)}</td>
+          <td>${r.ate_bias >= 0 ? "+" : ""}${r.ate_bias.toFixed(4)}</td>
+          <td>${r.spearman_r.toFixed(4)}</td>
+          <td>${r.qini_coeff.toFixed(2)}</td>
+          <td>${(r.qini_normalized * 100).toFixed(1)}%</td>
+          <td>+${r.auuc_excess.toFixed(4)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Load live summary_metrics.json from docs/ with clean offline fallback
+    fetch("summary_metrics.json")
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((data) => renderMetrics(data))
+      .catch(() => renderMetrics(FALLBACK_METRICS));
+
+    // Tab switcher
+    const tabMap = {
+      qini: "qini_and_uplift_curves.html",
+      policy: "policy_roi_and_heterogeneity.html"
+    };
+    const fsBtn = document.getElementById("fullscreen-btn");
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+          b.setAttribute("aria-selected", b === btn ? "true" : "false");
+        });
+        document.querySelectorAll(".tab-pane").forEach((p) => {
+          p.classList.toggle("active", p.id === `pane-${key}`);
+        });
+        fsBtn.href = tabMap[key];
+      });
+    });
+  </script>
+</body>
+</html>
