@@ -1,4 +1,4 @@
-# Python bytecode & caches
+﻿# Python bytecode & caches
 __pycache__/
 *.py[cod]
 *$py.class
@@ -22,3 +22,10 @@ Thumbs.db
 !outputs/*
 !docs/
 !docs/*
+
+# Secrets & local credentials
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+**/.streamlit/secrets.toml
