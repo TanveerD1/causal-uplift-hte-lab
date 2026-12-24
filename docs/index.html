@@ -233,6 +233,56 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
+    .guide-box {
+      padding: 18px 20px 20px;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+    }
+
+    .guide-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .guide-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin: 2px 0 12px;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .guide-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .guide-item-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--emerald);
+      margin-bottom: 5px;
+    }
+
+    .guide-item p {
+      font-size: 0.87rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
     /* Benchmark Table */
     .table-card {
       background: var(--surface);
@@ -366,6 +416,24 @@
           <iframe src="policy_roi_and_heterogeneity.html" title="Policy ROI Sweep and CATE Heterogeneity" loading="lazy"></iframe>
         </div>
       </div>
+      <div class="guide-box" aria-live="polite">
+        <div class="guide-eyebrow">Executive Reading Guide</div>
+        <h2 class="guide-title" id="guide-title">What This Chart Shows &amp; What To Do — Qini &amp; Cumulative Uplift Curves</h2>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <div class="guide-item-label">What It Measures</div>
+            <p id="guide-measures"></p>
+          </div>
+          <div class="guide-item">
+            <div class="guide-item-label">Good vs. Bad Signal</div>
+            <p id="guide-signal"></p>
+          </div>
+          <div class="guide-item">
+            <div class="guide-item-label">Decision Rule</div>
+            <p id="guide-rule"></p>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Holdout Benchmark Table -->
@@ -402,6 +470,21 @@
   </div>
 
   <script>
+    const CHART_GUIDES = {
+      qini: {
+        title: "What This Chart Shows & What To Do — Qini & Cumulative Uplift Curves",
+        measures: "Compares how many extra customers each model saves when you target users ranked highest-uplift first (from 0% to 100% of the holdout audience), compared against random picking (dotted diagonal) and a theoretical perfect Oracle.",
+        signal: "Good signal: curves arch steeply high above the dotted diagonal—S-Learner reaches 95.3% of the Oracle ceiling (Qini 62.1, AUUC +0.0341). Bad signal: the curve drops sharply past ~75% targeted because nudging loyal power users actually triggers churn.",
+        rule: "Score users with the top-ranked model (S-Learner) and cut off outreach before the curve turns downward. Never blast 100% of users just because a model exists."
+      },
+      policy: {
+        title: "What This Chart Shows & What To Do — Policy ROI & CATE Heterogeneity",
+        measures: "Left panel translates every targeting percentage (0%–100%) into exact net dollar profit at $1.50 cost / $25.00 saved customer. Right panel breaks down true vs. predicted lift across 10 customer engagement buckets (D1 dormant to D10 power users).",
+        signal: "Good signal: profit peaks at Top 37% (+$4,469 net profit, +223.7% ROI) inside the light-green Persuadables zone (D4–D7, peaking at +24.0 pp true / +30.0 pp empirical in D6). Bad signal: Treat-All loses -$2,028, Lost Causes (D1–D3) sit below the +6.0 pp breakeven line, and Sleeping Dogs (D8–D10) go strongly negative (down to -14.2 pp).",
+        rule: "Fund nudges ONLY for the Top 32%–37% scored users (Persuadables above breakeven). Suppress D1–D3 (wasted spend) and D8–D10 (churn backfire) to capture a +$6,497 profit swing versus Treat-All."
+      }
+    };
+
     const FALLBACK_METRICS = {
       n_test: 3600,
       best_learner: "S-Learner",
@@ -433,6 +516,15 @@
       if (val < 0) return `-$${abs}`;
       return signed ? `+$${abs}` : `$${abs}`;
     };
+
+    function updateGuide(key) {
+      const g = CHART_GUIDES[key];
+      if (!g) return;
+      document.getElementById("guide-title").textContent = g.title;
+      document.getElementById("guide-measures").textContent = g.measures;
+      document.getElementById("guide-signal").textContent = g.signal;
+      document.getElementById("guide-rule").textContent = g.rule;
+    }
 
     function renderMetrics(m) {
       const bm = m.best_learner_metrics;
@@ -475,6 +567,8 @@
       });
     }
 
+    updateGuide("qini");
+
     // Load live summary_metrics.json from docs/ with clean offline fallback
     fetch("summary_metrics.json")
       .then((res) => (res.ok ? res.json() : Promise.reject()))
@@ -498,6 +592,7 @@
           p.classList.toggle("active", p.id === `pane-${key}`);
         });
         fsBtn.href = tabMap[key];
+        updateGuide(key);
       });
     });
   </script>
