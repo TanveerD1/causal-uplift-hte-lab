@@ -1,9 +1,10 @@
 # Causal Uplift & HTE Lab
 
-Benchmarking CPU-only **LightGBM** causal meta-learners (**S-Learner**, **T-Learner**, and cross-fitted **X-Learner**) to estimate Conditional Average Treatment Effects (CATE) in a randomized behavioral retention nudge experiment and translate uplift predictions into a profit-maximizing targeting policy.
+[![Launch Live Interactive Dashboard](https://img.shields.io/badge/Live_Dashboard-Launch_Interactive-0284C7?style=for-the-badge)](https://tanveerd1.github.io/causal-uplift-hte-lab/)
 
-- **Live Interactive Dashboard:** https://tanveerd1.github.io/causal-uplift-hte-lab/
-- **GitHub Repository:** https://github.com/TanveerD1/causal-uplift-hte-lab
+**Portfolio Hub:** [tanveerd1.github.io](https://tanveerd1.github.io/) · **Flagship SaaS:** [BehaviorOS](https://github.com/TanveerD1/behavior-os-engine) · **Source:** [github.com/TanveerD1/causal-uplift-hte-lab](https://github.com/TanveerD1/causal-uplift-hte-lab)
+
+Benchmarking CPU-only **LightGBM** causal meta-learners (**S-Learner**, **T-Learner**, and cross-fitted **X-Learner**) to estimate Conditional Average Treatment Effects (CATE) in a randomized behavioral retention nudge experiment and translate uplift predictions into a profit-maximizing targeting policy.
 
 ---
 
